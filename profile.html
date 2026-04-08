@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yazar Profili — HarfTozu</title>
+  <meta name="description" content="HarfTozu yazar profili.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <style>
+    .profile-page { padding-top: calc(var(--navbar-height) + var(--space-8)); }
+    .profile-header {
+      text-align: center;
+      padding: var(--space-8) var(--space-6) var(--space-10);
+      position: relative;
+    }
+    .profile-header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 200px;
+      background: var(--accent-gradient);
+      opacity: 0.15;
+    }
+    .profile-header__content { position: relative; z-index: 1; }
+    .profile-stats {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-8);
+      margin: var(--space-6) 0;
+    }
+    .profile-stat { text-align: center; }
+    .profile-stat__value {
+      font-size: var(--fs-xl);
+      font-weight: 700;
+      color: var(--text-primary);
+      display: block;
+    }
+    .profile-stat__label {
+      font-size: var(--fs-xs);
+      color: var(--text-tertiary);
+    }
+    .profile-bio {
+      max-width: 480px;
+      margin: 0 auto;
+      font-size: var(--fs-body);
+      color: var(--text-secondary);
+      line-height: var(--lh-normal);
+    }
+    .profile-works {
+      max-width: var(--max-width-content);
+      margin: 0 auto;
+      padding: 0 var(--space-6) var(--space-16);
+    }
+    .profile-works__title {
+      font-size: var(--fs-lg);
+      font-weight: 600;
+      margin-bottom: var(--space-6);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="navbar__inner">
+      <a href="index.html" class="navbar__logo"><span class="navbar__logo-icon">✦</span><span>HarfTozu</span></a>
+      <div class="navbar__actions">
+        <button class="theme-toggle" id="theme-toggle">🌙</button>
+        <a href="auth.html" class="btn btn--sm btn--primary" id="auth-btn">Giriş</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="profile-page">
+    <section class="profile-header">
+      <div class="profile-header__content animate-fade-in-up" id="profile-info">
+        <div class="feed-loading"><div class="typing-dots"><span></span><span></span><span></span></div></div>
+      </div>
+    </section>
+
+    <section class="profile-works">
+      <h2 class="profile-works__title" id="works-title">Eserler</h2>
+      <div class="card-grid stagger-children" id="profile-grid"></div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script type="module">
+    import { apiService } from './js/apiService.js';
+    import './js/app.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const username = params.get('user') || 'cemal_sureya';
+    const typeLabels = { poem: 'Şiir', story: 'Öykü', essay: 'Deneme', quote: 'Söz' };
+    const typeIcons = { poem: '🖊️', story: '📖', essay: '📝', quote: '💬' };
+
+    async function loadProfile() {
+      const profile = await apiService.getProfile(username);
+      if (!profile) {
+        document.getElementById('profile-info').innerHTML = '<div class="empty-state"><div class="empty-state__icon">👤</div><div class="empty-state__title">Yazar bulunamadı</div></div>';
+        return;
+      }
+
+      const initial = (profile.display_name || 'A')[0].toUpperCase();
+      document.title = `${profile.display_name} — HarfTozu`;
+
+      document.getElementById('profile-info').innerHTML = `
+        <div class="avatar avatar--xl" style="margin:0 auto var(--space-4)">${initial}</div>
+        <h1 style="font-size:var(--fs-2xl);margin-bottom:var(--space-1)">${profile.display_name}</h1>
+        <p style="font-size:var(--fs-sm);color:var(--text-tertiary);margin-bottom:var(--space-4)">@${profile.username}</p>
+        <p class="profile-bio">${profile.bio || ''}</p>
+        <div class="profile-stats">
+          <div class="profile-stat"><span class="profile-stat__value">${profile.post_count}</span><span class="profile-stat__label">Eser</span></div>
+          <div class="profile-stat"><span class="profile-stat__value">${formatNum(profile.follower_count)}</span><span class="profile-stat__label">Takipçi</span></div>
+          <div class="profile-stat"><span class="profile-stat__value">${profile.following_count}</span><span class="profile-stat__label">Takip</span></div>
+        </div>
+        <button class="btn btn--primary" onclick="window.showToast('Takip özelliği yakında!','info')">Takip Et</button>
+      `;
+
+      // Eserler
+      const posts = await apiService.getAuthorPosts(profile.id);
+      document.getElementById('works-title').textContent = `Eserler (${posts.length})`;
+      const grid = document.getElementById('profile-grid');
+
+      posts.forEach(post => {
+        const card = document.createElement('article');
+        card.className = 'post-card reveal';
+        card.onclick = () => window.harfTozu.goToPost(post.slug);
+        const date = new Date(post.created_at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+        card.innerHTML = `
+          <div class="post-card__body">
+            <span style="font-size:var(--fs-xs);color:var(--accent);font-weight:600">${typeIcons[post.type]} ${typeLabels[post.type]}</span>
+            <h3 class="post-card__title" style="margin-top:var(--space-2)">${post.title}</h3>
+            <p class="post-card__excerpt line-clamp-2">${post.excerpt || post.content.substring(0, 100)}</p>
+            <div class="post-card__meta" style="margin-top:var(--space-3)">
+              <span style="color:var(--text-tertiary);font-size:var(--fs-xs)">${date}</span>
+              <div class="post-card__stats">
+                <span class="post-card__stat">❤️ ${formatNum(post.like_count)}</span>
+                <span class="post-card__stat">👁 ${formatNum(post.view_count)}</span>
+              </div>
+            </div>
+          </div>`;
+        grid.appendChild(card);
+      });
+
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.reveal').forEach((el, i) => {
+          setTimeout(() => el.classList.add('visible'), i * 80);
+        });
+      });
+    }
+
+    function formatNum(n) {
+      if (n >= 1000) return (n / 1000).toFixed(1).replace('.0', '') + 'B';
+      return String(n);
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

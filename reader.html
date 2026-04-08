@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Okuma — HarfTozu</title>
+  <meta name="description" content="HarfTozu'nda okuma deneyimi.">
+  <meta property="og:title" content="HarfTozu">
+  <meta property="og:type" content="article">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/reader.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+
+  <!-- Reading Progress Bar -->
+  <div class="reading-progress" id="reading-progress"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar__inner">
+      <a href="index.html" class="navbar__logo">
+        <span class="navbar__logo-icon">✦</span>
+        <span>HarfTozu</span>
+      </a>
+      <div class="navbar__actions">
+        <button class="theme-toggle" id="theme-toggle" aria-label="Tema değiştir">🌙</button>
+        <a href="auth.html" class="btn btn--sm btn--primary" id="auth-btn">Giriş</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Reader -->
+  <article class="reader" id="reader-page">
+    <header id="reader-header">
+      <!-- JS ile doldurulacak -->
+    </header>
+    <div id="reader-content">
+      <!-- JS ile doldurulacak -->
+      <div class="feed-loading">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+        <p style="margin-top:var(--space-3)">Eser yükleniyor...</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- Floating Action Bar -->
+  <div class="reader__fab" id="reader-fab">
+    <!-- JS ile doldurulacak -->
+  </div>
+
+  <!-- Comment Side Panel -->
+  <div class="comment-panel" id="comment-panel">
+    <div class="comment-panel__header">
+      <h3 class="comment-panel__title" id="comment-panel-title">Yorumlar</h3>
+      <button class="modal__close" onclick="window.harfTozu.toggleCommentPanel()">✕</button>
+    </div>
+    <div class="comment-panel__body" id="comment-panel-body">
+      <div class="empty-state" style="padding:2rem">
+        <div class="empty-state__icon">💬</div>
+        <p class="empty-state__text">Yorum yüklenecek...</p>
+      </div>
+    </div>
+    <div class="comment-panel__footer">
+      <div class="comment-input-row">
+        <input type="text" class="form-input" id="comment-input" placeholder="Yorumunuzu yazın..." maxlength="500">
+        <button class="btn btn--primary btn--sm" onclick="window.harfTozu.submitComment()">Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Modal -->
+  <div class="modal-overlay" id="share-modal-overlay" onclick="if(event.target===this) window.harfTozu.closeShareModal()">
+    <div class="modal" style="max-width:420px">
+      <div class="modal__header">
+        <h3 class="modal__title">Paylaşılabilir Kart</h3>
+        <button class="modal__close" onclick="window.harfTozu.closeShareModal()">✕</button>
+      </div>
+      <div class="share-modal__preview" id="share-preview"></div>
+      <p style="font-size:var(--fs-xs);color:var(--text-tertiary);text-align:center;margin-bottom:var(--space-4)">
+        💡 İpucu: Metinden bir bölüm seçip paylaş butonuna basarak o bölümü kart haline getirebilirsiniz.
+      </p>
+      <div class="share-modal__actions">
+        <button class="btn btn--primary" id="share-download" style="flex:1">⬇ İndir</button>
+        <button class="btn btn--secondary" id="share-native" style="flex:1">📤 Paylaş</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script type="module">
+    import { readerView } from './js/readerView.js';
+    import './js/app.js';
+
+    // URL'den slug'ı al
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('slug');
+
+    if (slug) {
+      readerView.init(slug);
+    } else {
+      // Demo: ilk şiiri göster
+      readerView.init('salkim-sogudun-golgesinde');
+    }
+
+    // Enter ile yorum gönder
+    document.getElementById('comment-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') window.harfTozu.submitComment();
+    });
+  </script>
+
+</body>
+</html>

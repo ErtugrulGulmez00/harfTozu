@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giriş / Kayıt — HarfTozu</title>
+  <meta name="description" content="HarfTozu'na giriş yapın veya kaydolun.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6);
+      position: relative;
+    }
+    .auth-page::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 30%, var(--accent-glow) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 70%, rgba(167,139,250,0.05) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .auth-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: var(--space-10);
+      max-width: 420px;
+      width: 100%;
+      box-shadow: var(--shadow-xl);
+      position: relative;
+      z-index: 1;
+    }
+    .auth-card__logo {
+      text-align: center;
+      margin-bottom: var(--space-8);
+    }
+    .auth-card__logo-icon {
+      font-size: 2.5rem;
+      display: block;
+      margin-bottom: var(--space-3);
+    }
+    .auth-card__logo-text {
+      font-family: var(--ff-display);
+      font-size: var(--fs-2xl);
+      font-weight: 700;
+    }
+    .auth-tabs {
+      display: flex;
+      gap: var(--space-1);
+      background: var(--bg-primary);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      margin-bottom: var(--space-6);
+    }
+    .auth-tab {
+      flex: 1;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-sm);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      color: var(--text-secondary);
+      border: none;
+      background: none;
+      font-family: var(--ff-sans);
+    }
+    .auth-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      margin: var(--space-6) 0;
+      color: var(--text-tertiary);
+      font-size: var(--fs-xs);
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-primary);
+    }
+    .google-btn {
+      width: 100%;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-md);
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-family: var(--ff-sans);
+    }
+    .google-btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--accent);
+    }
+    .auth-error {
+      padding: var(--space-3);
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.2);
+      border-radius: var(--radius-md);
+      color: var(--error);
+      font-size: var(--fs-sm);
+      margin-bottom: var(--space-4);
+      display: none;
+    }
+    .back-link {
+      position: fixed;
+      top: var(--space-5);
+      left: var(--space-5);
+      z-index: 10;
+    }
+    @media (max-width: 480px) {
+      .auth-card { padding: var(--space-6); }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="index.html" class="btn btn--ghost btn--sm back-link">← Anasayfa</a>
+
+  <div class="auth-page">
+    <div class="auth-card animate-scale-in">
+      <div class="auth-card__logo">
+        <span class="auth-card__logo-icon">✦</span>
+        <span class="auth-card__logo-text">HarfTozu</span>
+      </div>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Giriş Yap</button>
+        <button class="auth-tab" onclick="switchTab('register')">Kayıt Ol</button>
+      </div>
+
+      <!-- Error -->
+      <div class="auth-error" id="auth-error"></div>
+
+      <!-- Login Form -->
+      <form class="auth-form active" id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="login-email">E-posta</label>
+          <input type="email" class="form-input" id="login-email" required placeholder="ornek@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Şifre</label>
+          <input type="password" class="form-input" id="login-password" required placeholder="••••••••" minlength="6">
+        </div>
+        <button type="submit" class="btn btn--primary btn--lg" style="width:100%">Giriş Yap</button>
+      </form>
+
+      <!-- Register Form -->
+      <form class="auth-form" id="register-form" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label class="form-label" for="reg-username">Kullanıcı Adı</label>
+          <input type="text" class="form-input" id="reg-username" required placeholder="edebiyat_aşığı" pattern="[a-z0-9_]+" minlength="3">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-display">Görünen İsim</label>
+          <input type="text" class="form-input" id="reg-display" required placeholder="Adınız Soyadınız">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">E-posta</label>
+          <input type="email" class="form-input" id="reg-email" required placeholder="ornek@email.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Şifre</label>
+          <input type="password" class="form-input" id="reg-password" required placeholder="••••••••" minlength="6">
+        </div>
+        <button type="submit" class="btn btn--primary btn--lg" style="width:100%">Kayıt Ol</button>
+      </form>
+
+      <!-- OAuth -->
+      <div class="auth-divider">veya</div>
+      <button class="google-btn" onclick="handleGoogle()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Google ile devam et
+      </button>
+
+      <!-- Supabase Guide -->
+      <div style="margin-top:var(--space-8);padding-top:var(--space-6);border-top:1px solid var(--border-subtle);text-align:center;">
+        <p style="font-size:var(--fs-xs);color:var(--text-tertiary);line-height:1.6">
+          🎭 <strong>Demo modu aktif</strong> — Herhangi bir email/şifre ile giriş yapabilirsiniz.<br>
+          Gerçek auth için <a href="https://supabase.com" target="_blank" style="color:var(--accent)">Supabase</a> projesi oluşturun.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script type="module">
+    import { authService } from './js/authService.js';
+    import './js/app.js';
+
+    window.switchTab = (tab) => {
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+      document.querySelector(`.auth-tab:${tab === 'login' ? 'first-child' : 'last-child'}`).classList.add('active');
+      document.getElementById(`${tab}-form`).classList.add('active');
+      document.getElementById('auth-error').style.display = 'none';
+    };
+
+    window.handleLogin = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const { error } = await authService.login({ email, password });
+      if (error) {
+        const errEl = document.getElementById('auth-error');
+        errEl.textContent = error;
+        errEl.style.display = 'block';
+      } else {
+        window.showToast('Hoş geldiniz! 🎉', 'success');
+        setTimeout(() => window.location.href = 'index.html', 800);
+      }
+    };
+
+    window.handleRegister = async (e) => {
+      e.preventDefault();
+      const { error } = await authService.register({
+        email: document.getElementById('reg-email').value,
+        password: document.getElementById('reg-password').value,
+        username: document.getElementById('reg-username').value,
+        displayName: document.getElementById('reg-display').value
+      });
+      if (error) {
+        const errEl = document.getElementById('auth-error');
+        errEl.textContent = error;
+        errEl.style.display = 'block';
+      } else {
+        window.showToast('Kayıt başarılı! 🎉', 'success');
+        setTimeout(() => window.location.href = 'index.html', 800);
+      }
+    };
+
+    window.handleGoogle = async () => {
+      const { error } = await authService.loginWithGoogle();
+      if (error) window.showToast(error, 'error');
+    };
+  </script>
+</body>
+</html>

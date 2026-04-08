@@ -1,0 +1,462 @@
+/* ============================================
+   HarfTozu — Reader View Styles
+   Distraction-free okuma deneyimi
+   ============================================ */
+
+/* ========== READING PROGRESS BAR ========== */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: var(--accent-gradient);
+  z-index: calc(var(--z-sticky) + 10);
+  transition: width 100ms linear;
+  border-radius: 0 2px 2px 0;
+}
+
+/* ========== READER CONTAINER ========== */
+.reader {
+  max-width: var(--max-width-reading);
+  margin: 0 auto;
+  padding: calc(var(--navbar-height) + var(--space-10)) var(--space-6) var(--space-16);
+  min-height: 100vh;
+}
+
+/* ========== READER HEADER ========== */
+.reader__header {
+  margin-bottom: var(--space-10);
+  text-align: center;
+}
+
+.reader__type {
+  display: inline-block;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-full);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: var(--ls-wider);
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-light);
+  margin-bottom: var(--space-4);
+}
+
+.reader__title {
+  font-family: var(--ff-display);
+  font-size: var(--fs-hero);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-primary);
+  margin-bottom: var(--space-6);
+  letter-spacing: var(--ls-tight);
+}
+
+.reader__author-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.reader__author-name {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.reader__date {
+  font-size: var(--fs-sm);
+  color: var(--text-tertiary);
+}
+
+.reader__meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+  font-size: var(--fs-sm);
+  color: var(--text-tertiary);
+}
+
+.reader__meta-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.reader__divider {
+  width: 60px;
+  height: 2px;
+  background: var(--accent-gradient);
+  margin: var(--space-8) auto;
+  border-radius: var(--radius-full);
+}
+
+/* ========== READER CONTENT — Poem ========== */
+.reader__content {
+  font-family: var(--ff-serif);
+  font-size: var(--fs-reading);
+  line-height: var(--lh-reading);
+  color: var(--text-primary);
+}
+
+.reader__content--poem {
+  text-align: center;
+}
+.reader__content--poem p {
+  color: var(--text-primary);
+  font-family: var(--ff-serif);
+  font-size: var(--fs-reading);
+  line-height: var(--lh-reading);
+  margin-bottom: var(--space-1);
+}
+.reader__content--poem .stanza-break {
+  height: var(--space-8);
+}
+
+/* ========== READER CONTENT — Prose (Öykü/Deneme) ========== */
+.reader__content--prose p {
+  color: var(--text-primary);
+  font-family: var(--ff-serif);
+  font-size: var(--fs-reading);
+  line-height: var(--lh-reading);
+  margin-bottom: var(--space-6);
+  text-indent: 1.5em;
+}
+.reader__content--prose p:first-child {
+  text-indent: 0;
+}
+.reader__content--prose p:first-child::first-letter {
+  font-family: var(--ff-display);
+  font-size: 3.5em;
+  float: left;
+  line-height: 0.8;
+  padding-right: 0.08em;
+  margin-top: 0.05em;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ========== READER CONTENT — Quote ========== */
+.reader__content--quote {
+  text-align: center;
+  padding: var(--space-10) 0;
+}
+.reader__content--quote blockquote {
+  font-family: var(--ff-display);
+  font-size: var(--fs-2xl);
+  font-style: italic;
+  line-height: var(--lh-reading);
+  color: var(--text-primary);
+  position: relative;
+  padding: 0 var(--space-8);
+}
+.reader__content--quote blockquote::before {
+  content: '"';
+  position: absolute;
+  top: -20px;
+  left: 0;
+  font-size: 5rem;
+  color: var(--accent);
+  opacity: 0.2;
+  font-family: var(--ff-display);
+  line-height: 1;
+}
+
+/* ========== PARAGRAPH HOVER (Satır İçi Yorum) ========== */
+.reader__paragraph {
+  position: relative;
+  padding-left: var(--space-4);
+  padding-right: var(--space-8);
+  margin-left: calc(-1 * var(--space-4));
+  margin-right: calc(-1 * var(--space-8));
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+}
+
+.reader__paragraph:hover {
+  background: var(--accent-glow);
+}
+
+.reader__paragraph-action {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  color: var(--text-tertiary);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%) scale(0.8);
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+}
+
+.reader__paragraph:hover .reader__paragraph-action {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+
+.reader__paragraph-action:hover {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+/* Paragraph with comments indicator */
+.reader__paragraph--has-comments {
+  border-left: 2px solid var(--accent);
+  padding-left: calc(var(--space-4) - 2px);
+}
+
+.reader__paragraph-comment-count {
+  position: absolute;
+  right: -8px;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ff-sans);
+}
+
+/* ========== FLOATING ACTION BAR ========== */
+.reader__fab {
+  position: fixed;
+  bottom: var(--space-8);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-sticky);
+}
+
+.reader__fab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: var(--ff-sans);
+  white-space: nowrap;
+}
+.reader__fab-btn:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+.reader__fab-btn.active {
+  color: var(--accent);
+}
+.reader__fab-btn.active .fab-icon--heart {
+  color: #EF4444;
+}
+
+.reader__fab-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border-primary);
+}
+
+.reader__fab-count {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+/* ========== INLINE COMMENT PANEL ========== */
+.comment-panel {
+  position: fixed;
+  top: 0;
+  right: -400px;
+  width: 380px;
+  height: 100vh;
+  background: var(--bg-elevated);
+  border-left: 1px solid var(--border-primary);
+  z-index: var(--z-overlay);
+  transition: right var(--transition-base);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-xl);
+}
+.comment-panel.open {
+  right: 0;
+}
+
+.comment-panel__header {
+  padding: var(--space-5) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.comment-panel__title {
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.comment-panel__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+.comment-panel__footer {
+  padding: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Single comment */
+.comment {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+.comment + .comment {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.comment__body {
+  flex: 1;
+}
+.comment__author {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.comment__time {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  margin-left: var(--space-2);
+}
+.comment__text {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  line-height: var(--lh-normal);
+  margin-top: var(--space-1);
+}
+
+/* Comment input */
+.comment-input-row {
+  display: flex;
+  gap: var(--space-2);
+}
+.comment-input-row .form-input {
+  flex: 1;
+  height: 40px;
+  font-size: var(--fs-sm);
+}
+
+/* ========== CHAPTER NAVIGATION ========== */
+.chapter-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-6) 0;
+  margin-top: var(--space-10);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.chapter-nav__btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+}
+.chapter-nav__btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+.chapter-nav__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.chapter-nav__info {
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--text-tertiary);
+}
+
+/* ========== SHARE CARD MODAL ========== */
+.share-modal__preview {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: var(--space-5);
+  box-shadow: var(--shadow-md);
+}
+.share-modal__preview canvas {
+  width: 100%;
+  height: auto;
+}
+
+.share-modal__actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+  .reader {
+    padding: calc(var(--navbar-height) + var(--space-6)) var(--space-4) var(--space-20);
+  }
+  .reader__title {
+    font-size: var(--fs-2xl);
+  }
+  .reader__fab {
+    bottom: var(--space-4);
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+  }
+  .reader__fab-btn span:not(.fab-icon) {
+    display: none;
+  }
+  .comment-panel {
+    width: 100%;
+    right: -100%;
+  }
+  .reader__paragraph {
+    padding-right: var(--space-4);
+    margin-right: calc(-1 * var(--space-4));
+  }
+}
